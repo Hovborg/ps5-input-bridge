@@ -6,6 +6,8 @@ Two DualSense controllers over Bluetooth and one program, for example a Python s
 over the controls, and none of them can stop the others. Everything is merged on a Raspberry Pi 5 and reaches the console as one ordinary wired
 USB gamepad. No Remote Play, no modified console.
 
+The parts are a Raspberry Pi 5, a Raspberry Pi Pico 2 W and a Brook Wingman P5 adapter.
+
 ```mermaid
 flowchart LR
     A[DualSense 1] -- Bluetooth --> P
