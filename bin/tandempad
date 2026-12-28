@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+"""Runs TandemPad from the folder it was cloned to, also through a symlink."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from tandempad.__main__ import main  # noqa: E402
+
+sys.exit(main())

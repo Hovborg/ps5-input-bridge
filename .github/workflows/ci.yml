@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B -W error::ResourceWarning -m unittest discover -s tests -t .
+      - run: python -m compileall -q tandempad lab client
+      - run: shellcheck install.sh
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cc -Wall -Wextra -Werror -o /tmp/t firmware/test_protocol.c firmware/protocol.c && /tmp/t
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - run: |
+          git clone --depth 1 --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
+      - run: |
+          cmake -S firmware -B firmware/build -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DCMAKE_BUILD_TYPE=Release
+          cmake --build firmware/build -j4
+      - run: mkdir out && cp firmware/build/tandempad.uf2 LICENSE THIRD_PARTY_NOTICES.md out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tandempad-firmware
+          path: out/
+          if-no-files-found: error

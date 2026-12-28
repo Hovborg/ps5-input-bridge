@@ -1,0 +1,2 @@
+# Lets members of the group `input` create the virtual controller.
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"

@@ -1,0 +1,16 @@
+# Copy to ~/.config/tandempad/config.toml and remove the # in front of what you want to change.
+# Then: systemctl --user restart tandempad-bridge
+
+# The Debug Probe's serial port. Only needed with more than one probe: ls /dev/serial/by-id
+# port = "/dev/serial/by-id/usb-Raspberry_Pi_Debug_Probe__CMSIS-DAP__YOURSERIAL-if01"
+
+# How many DualSenses may play at the same time.
+# max_controllers = 2
+
+# Switch a DualSense off after this many minutes without use, to save its battery. 0 = never.
+# idle_off_minutes = 5
+
+# Wake the PS5 from rest mode when a DualSense is switched on or its PS button is pressed. See "Waking the console" in the README.
+# wake_host = "192.0.2.10"
+# wake_name = "PS5"
+# wake_key_file = "~/.config/Chiaki/Chiaki.conf"
