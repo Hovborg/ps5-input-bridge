@@ -1,11 +1,11 @@
-"""The SSH client against a stand-in for `tandempad send --stdin`."""
+"""The SSH client against a stand-in for `ps5-input-bridge send --stdin`."""
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "client"))
-from tandempad_client import Pad, PadError  # noqa: E402
-from tandempad.commands import parse  # noqa: E402
+from ps5_input_client import Pad, PadError  # noqa: E402
+from ps5_input_bridge.commands import parse  # noqa: E402
 
 STAND_IN = """
 import sys

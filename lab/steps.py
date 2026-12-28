@@ -1,7 +1,7 @@
 """Every button, analog triggers and both sticks, one step at a time. The sender and the reader go through the same list."""
 from __future__ import annotations
 
-from tandempad.link import BUTTONS, state
+from ps5_input_bridge.link import BUTTONS, state
 
 
 def all_steps() -> list[tuple[str, bytes]]:

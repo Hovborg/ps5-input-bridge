@@ -5,7 +5,7 @@
   stream --seconds 10   1000 messages a second, to find errors on the wire
   udp HOST:PORT --key   take states from the network, to measure the delay
 
-Stop the bridge first: systemctl --user stop tandempad-bridge"""
+Stop the bridge first: systemctl --user stop ps5-input-bridge"""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lab.steps import all_steps  # noqa: E402
-from tandempad.link import PULSE_S, PicoLink, RELEASED, find_port, state  # noqa: E402
+from ps5_input_bridge.link import PULSE_S, PicoLink, RELEASED, find_port, state  # noqa: E402
 
 
 def hold(link: PicoLink, seconds: float) -> None:

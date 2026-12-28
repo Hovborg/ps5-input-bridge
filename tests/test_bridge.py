@@ -11,10 +11,10 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from tandempad import bridge
-from tandempad.bridge import DEAD, MENU_S, Controller, Controllers, Output, VirtualPad, direct_steps, report, stick, together
-from tandempad.commands import PadState, parse
-from tandempad.link import EvdevState, RELEASED, state
+from ps5_input_bridge import bridge
+from ps5_input_bridge.bridge import DEAD, MENU_S, Controller, Controllers, Output, VirtualPad, direct_steps, report, stick, together
+from ps5_input_bridge.commands import PadState, parse
+from ps5_input_bridge.link import EvdevState, RELEASED, state
 
 IDLE_S = 300
 

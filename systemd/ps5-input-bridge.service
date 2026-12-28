@@ -1,0 +1,15 @@
+[Unit]
+Description=PS5 Input Bridge: DualSenses and programs through the Pico to the PS5
+Wants=ps5-input-bridge-pad.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -IBu @DIR@/bin/ps5-input-bridge run
+ExecStopPost=/usr/bin/rm -f %t/ps5-input-bridge-ready
+Restart=always
+RestartSec=2
+UMask=0077
+
+[Install]
+WantedBy=default.target

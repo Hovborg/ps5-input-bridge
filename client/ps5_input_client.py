@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Drive the controller from another computer over SSH. One file, Python's standard library only.
 
-  python tandempad_client.py --host pi@raspberrypi.local "tap cross; wait 500; stick l 0 -1 800"
-  python tandempad_client.py --host pi@raspberrypi.local --stdin     one command line per line, one answer per line
+  python ps5_input_client.py --host pi@raspberrypi.local "tap cross; wait 500; stick l 0 -1 800"
+  python ps5_input_client.py --host pi@raspberrypi.local --stdin     one command line per line, one answer per line
 
 Python:
-  from tandempad_client import Pad
+  from ps5_input_client import Pad
   with Pad("pi@raspberrypi.local") as pad:
       pad.tap("cross")
       pad.stick("l", 0, -1, ms=800)
       pad.send("wait 200; trigger r2 1 300")
 
-SSH must work without a password prompt (ssh-copy-id). TANDEMPAD_HOST sets the default host."""
+SSH must work without a password prompt (ssh-copy-id). PS5_INPUT_BRIDGE_HOST sets the default host."""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-REMOTE = "exec ~/.local/bin/tandempad send --stdin"
+REMOTE = "exec ~/.local/bin/ps5-input-bridge send --stdin"
 
 
 class PadError(RuntimeError):
@@ -30,7 +30,7 @@ class Pad:
     """A lasting connection. Every command waits until it has been carried out."""
 
     def __init__(self, host: str | None = None, direct: bool = False, command: list[str] | None = None):
-        host = host or os.environ.get("TANDEMPAD_HOST")
+        host = host or os.environ.get("PS5_INPUT_BRIDGE_HOST")
         if not command:
             if not host or host.startswith("-"):
                 raise PadError("give the Pi's address, e.g. pi@raspberrypi.local")
@@ -105,8 +105,8 @@ class Pad:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Drive a TandemPad controller from another computer.")
-    parser.add_argument("--host", help="the Pi, e.g. pi@raspberrypi.local (default: TANDEMPAD_HOST)")
+    parser = argparse.ArgumentParser(description="Drive a PS5 Input Bridge controller from another computer.")
+    parser.add_argument("--host", help="the Pi, e.g. pi@raspberrypi.local (default: PS5_INPUT_BRIDGE_HOST)")
     parser.add_argument("--direct", action="store_true", help="straight to the bridge, one program at a time")
     parser.add_argument("--stdin", action="store_true", help="one command line per line on stdin")
     parser.add_argument("line", nargs="*")

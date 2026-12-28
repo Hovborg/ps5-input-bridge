@@ -1,5 +1,5 @@
-# Copy to ~/.config/tandempad/config.toml and remove the # in front of what you want to change.
-# Then: systemctl --user restart tandempad-bridge
+# Copy to ~/.config/ps5-input-bridge/config.toml and remove the # in front of what you want to change.
+# Then: systemctl --user restart ps5-input-bridge
 
 # The Debug Probe's serial port. Only needed with more than one probe: ls /dev/serial/by-id
 # port = "/dev/serial/by-id/usb-Raspberry_Pi_Debug_Probe__CMSIS-DAP__YOURSERIAL-if01"

@@ -24,7 +24,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lab.steps import all_steps  # noqa: E402
-from tandempad.link import RELEASED, state  # noqa: E402
+from ps5_input_bridge.link import RELEASED, state  # noqa: E402
 
 STATUS = struct.Struct("<BBHIIIIII")
 FIELDS = ("version", "active", "safe_stops", "good", "bad", "gaps", "uart_errors", "sent", "uptime_ms")

@@ -1,7 +1,7 @@
 # Third-party notices
 
-TandemPad itself is under the [MIT license](LICENSE). It builds on the work below. Keep this file together with the source code and with
-every `tandempad.uf2` you pass on, because that file contains parts of the projects marked "in the firmware".
+PS5 Input Bridge itself is under the [MIT license](LICENSE). It builds on the work below. Keep this file together with the source code and with
+every `ps5-input-bridge.uf2` you pass on, because that file contains parts of the projects marked "in the firmware".
 
 | Project | Used for | License | In the firmware |
 |---|---|---|---|
@@ -122,6 +122,6 @@ SOFTWARE.
 ## Trademarks
 
 PlayStation, PS5 and DualSense belong to Sony Interactive Entertainment. Xbox and Xbox 360 belong to Microsoft. Raspberry Pi belongs to
-Raspberry Pi Ltd. Brook and Wingman belong to Brook Gaming. TandemPad is not made, approved or supported by any of them. The names are only
+Raspberry Pi Ltd. Brook and Wingman belong to Brook Gaming. PS5 Input Bridge is not made, approved or supported by any of them. The names are only
 used to say what it works with. The firmware reports the USB identity of a wired Xbox 360 controller because that is what the adapter
 understands.

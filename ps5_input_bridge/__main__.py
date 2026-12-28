@@ -1,4 +1,4 @@
-"""Command line: tandempad <what>. See the README."""
+"""Command line: ps5-input-bridge <what>. See the README."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from . import __version__, commands
 from .config import Config, ConfigError, DIRECT_SOCKET, PAD_SOCKET, READY_FLAG, REMOTE_SOCKET, load, runtime_path
 
 
-def bridge(config: Config) -> int:
+def run(config: Config) -> int:
     from . import bridge as b
     b.main(config)
     return 0
@@ -60,7 +60,7 @@ def bootloader(config: Config) -> int:
     try:
         link = PicoLink(port)
     except OSError as exc:  # serial.SerialException is one
-        print(f"error: the port is in use. Stop tandempad-bridge first ({exc.__class__.__name__})")
+        print(f"error: the port is in use. Stop ps5-input-bridge first ({exc.__class__.__name__})")
         return 3
     link.enter_bootloader()
     link.ser.close()
@@ -70,7 +70,7 @@ def bootloader(config: Config) -> int:
 
 def status(config: Config) -> int:
     from .link import find_port
-    for unit in ("tandempad-bridge", "tandempad-pad"):
+    for unit in ("ps5-input-bridge", "ps5-input-bridge-pad"):
         word = subprocess.run(["systemctl", "--user", "is-active", unit], capture_output=True, text=True).stdout.strip()
         print(f"{unit}: {word}")
     print("Debug Probe:", find_port(config.port) or "not found")
@@ -85,11 +85,11 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="tandempad", description="People and programs share one PlayStation 5 controller.")
+    parser = argparse.ArgumentParser(prog="ps5-input-bridge", description="People and programs share one PlayStation 5 controller.")
     parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("--config", help="settings file (default: ~/.config/tandempad/config.toml)")
+    parser.add_argument("--config", help="settings file (default: ~/.config/ps5-input-bridge/config.toml)")
     sub = parser.add_subparsers(dest="what", required=True)
-    sub.add_parser("bridge", help="service: merge all sources and send them to the Pico")
+    sub.add_parser("run", help="service: merge all sources and send them to the Pico")
     sub.add_parser("pad", help="service: the virtual controller")
     p = sub.add_parser("send", help="send commands to the game", epilog=commands.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     way = p.add_mutually_exclusive_group()
@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.what == "send" and args.stdin == bool(args.line):
         parser.error("use either a command line or --stdin")
     if args.config:
-        os.environ["TANDEMPAD_CONFIG"] = os.path.abspath(args.config)  # also for the process that wakes the console
+        os.environ["PS5_INPUT_BRIDGE_CONFIG"] = os.path.abspath(args.config)  # also for the process that wakes the console
     try:
         if args.what == "send":
             return send(args)
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         config = load()
         if args.what == "wake":
             return wake(config, args.check)
-        return {"bridge": bridge, "bootloader": bootloader, "status": status}[args.what](config)
+        return {"run": run, "bootloader": bootloader, "status": status}[args.what](config)
     except (ConfigError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

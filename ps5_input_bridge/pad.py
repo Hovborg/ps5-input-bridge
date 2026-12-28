@@ -21,7 +21,7 @@ from .commands import (ABS_HAT0X, ABS_HAT0Y, ABS_RX, ABS_RY, ABS_RZ, ABS_X, ABS_
                        PadState, STICK_MAX, STICKS, TRIGGERS, milliseconds, only_lets_go, parse)
 from .config import READY_FLAG, runtime_path
 
-DEVICE_NAME = "TandemPad virtual controller"
+DEVICE_NAME = "PS5 Input Bridge virtual controller"
 READY_DELAY_S = 1.0  # give the bridge time to find the controller
 
 # Sticks and triggers are taken as a whole: when the person brakes, the program's gas must go.
@@ -188,7 +188,7 @@ def _serve_client(conn: socket.socket, state: PadState, lock: threading.Lock, so
                             with lock:  # without the bridge things are still released, but no press may lie waiting for it
                                 state.run(steps)
                         if not (bridge and os.path.exists(ready)):
-                            raise CommandError("the bridge does not reach the Pico (tandempad-bridge.service)")
+                            raise CommandError("the bridge does not reach the Pico (ps5-input-bridge.service)")
                     reply = "ok"
                 except CommandError as exc:
                     reply = f"error: {exc}"
@@ -260,7 +260,7 @@ def send(path: str, lines: Iterable[str], wait_s: float = 8.0) -> int:
     """Send lines and print the answers. 0 = all ok, 1 = at least one error, 2 = no connection."""
     sock = connect(path, wait_s)
     if sock is None:
-        print("error: the virtual controller is not running (systemctl --user start tandempad-pad)", flush=True)
+        print("error: the virtual controller is not running (systemctl --user start ps5-input-bridge-pad)", flush=True)
         return 2
     status = 0
     with sock, sock.makefile("r", encoding="utf-8", newline="\n") as rf, \

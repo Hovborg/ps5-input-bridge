@@ -3,7 +3,7 @@ import tempfile
 import tomllib
 import unittest
 
-from tandempad.config import Config, ConfigError, load
+from ps5_input_bridge.config import Config, ConfigError, load
 
 ROOT = Path(__file__).resolve().parent.parent
 

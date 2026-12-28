@@ -1,7 +1,7 @@
 import unittest
 
-from tandempad import commands as c
-from tandempad.commands import ABS_HAT0X, ABS_HAT0Y, ABS_RZ, ABS_X, ABS_Y, ABS_Z, BUTTON_CODES, EV_ABS, EV_KEY
+from ps5_input_bridge import commands as c
+from ps5_input_bridge.commands import ABS_HAT0X, ABS_HAT0Y, ABS_RZ, ABS_X, ABS_Y, ABS_Z, BUTTON_CODES, EV_ABS, EV_KEY
 
 
 def run(line):

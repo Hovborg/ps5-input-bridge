@@ -1,4 +1,4 @@
-// Messages between the Raspberry Pi and the Pico. Same format in both directions, and the same as in ../tandempad/link.py.
+// Messages between the Raspberry Pi and the Pico. Same format in both directions, and the same as in ../ps5_input_bridge/link.py.
 //
 //  0      A5                  start
 //  1      type << 6 | number  type 1 = state, 2 = command, 3 = status from the Pico; the number counts 0-63

@@ -1,4 +1,4 @@
-"""Settings from ~/.config/tandempad/config.toml, and where the services meet. Everything has a default, so the file is optional."""
+"""Settings from ~/.config/ps5-input-bridge/config.toml, and where the services meet. Everything has a default, so the file is optional."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
@@ -6,15 +6,15 @@ import os
 from pathlib import Path
 import tomllib
 
-DEFAULT_PATH = "~/.config/tandempad/config.toml"
+DEFAULT_PATH = "~/.config/ps5-input-bridge/config.toml"
 
 # In $XDG_RUNTIME_DIR: only your own user can reach them, and they are gone after a restart.
-PAD_SOCKET = "tandempad-pad.sock"          # programs that use the virtual controller
-REMOTE_SOCKET = "tandempad-remote.sock"    # a person on another screen
-DIRECT_SOCKET = "tandempad-direct.sock"    # one program straight to the bridge
-READY_FLAG = "tandempad-ready"             # exists only while the bridge reaches the Pico
-LOCK_FILE = "tandempad.lock"               # held by the program on the direct channel
-TRACE_FILE = "tandempad-trace.txt"         # who pressed what, written on request
+PAD_SOCKET = "ps5-input-bridge-pad.sock"        # programs that use the virtual controller
+REMOTE_SOCKET = "ps5-input-bridge-remote.sock"  # a person on another screen
+DIRECT_SOCKET = "ps5-input-bridge-direct.sock"  # one program straight to the bridge
+READY_FLAG = "ps5-input-bridge-ready"           # exists only while the bridge reaches the Pico
+LOCK_FILE = "ps5-input-bridge.lock"             # held by the program on the direct channel
+TRACE_FILE = "ps5-input-bridge-trace.txt"       # who pressed what, written on request
 
 
 def runtime_path(name: str) -> str:
@@ -36,7 +36,7 @@ class Config:
 
 
 def load(path: str | None = None) -> Config:
-    file = Path(path or os.environ.get("TANDEMPAD_CONFIG") or DEFAULT_PATH).expanduser()
+    file = Path(path or os.environ.get("PS5_INPUT_BRIDGE_CONFIG") or DEFAULT_PATH).expanduser()
     try:
         values = tomllib.loads(file.read_text(encoding="utf-8"))
     except FileNotFoundError:

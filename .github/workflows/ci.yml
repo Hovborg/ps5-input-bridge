@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -B -W error::ResourceWarning -m unittest discover -s tests -t .
-      - run: python -m compileall -q tandempad lab client
+      - run: python -m compileall -q ps5_input_bridge lab client
       - run: shellcheck install.sh
   firmware:
     runs-on: ubuntu-24.04
@@ -32,9 +32,9 @@ jobs:
       - run: |
           cmake -S firmware -B firmware/build -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DCMAKE_BUILD_TYPE=Release
           cmake --build firmware/build -j4
-      - run: mkdir out && cp firmware/build/tandempad.uf2 LICENSE THIRD_PARTY_NOTICES.md out/
+      - run: mkdir out && cp firmware/build/ps5-input-bridge.uf2 LICENSE THIRD_PARTY_NOTICES.md out/
       - uses: actions/upload-artifact@v4
         with:
-          name: tandempad-firmware
+          name: ps5-input-bridge-firmware
           path: out/
           if-no-files-found: error

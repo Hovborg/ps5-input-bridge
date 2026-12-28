@@ -1,10 +1,10 @@
-# TandemPad
+# PS5 Input Bridge
 
-**People and programs share one PlayStation 5 controller, at the same time.**
+**Control a PS5 from a Raspberry Pi. People and programs share one PlayStation 5 controller, at the same time.**
 
-Two DualSense controllers over Bluetooth and one program can drive the same player together. Nobody has to hand over the controls, and
-none of them can stop the others. Everything is merged on a Raspberry Pi 5 and reaches the console as one ordinary wired controller. No
-Remote Play, no modified console.
+Two DualSense controllers over Bluetooth and one program, for example a Python script, can drive the same player together. Nobody has to hand
+over the controls, and none of them can stop the others. Everything is merged on a Raspberry Pi 5 and reaches the console as one ordinary wired
+USB gamepad. No Remote Play, no modified console.
 
 ```mermaid
 flowchart LR
@@ -17,8 +17,12 @@ flowchart LR
     M -- USB --> W[Brook Wingman P5] -- USB --> S[PlayStation 5]
 ```
 
-What it can be used for: helping somebody who cannot reach every button, letting two people share a character, automating dull parts of a
-single-player game, or testing a game with repeatable input.
+What it can be used for:
+
+- **Accessibility:** a second person or a program helps somebody who cannot reach every button, like a co-pilot
+- **Two controllers, one player:** two people share a character
+- **Game automation:** scripts or an AI agent take over dull parts of a single-player game
+- **Testing:** the same controller input again and again, from Python or any other language
 
 [Kort dansk vejledning](README.da.md)
 
@@ -47,7 +51,7 @@ Optional:
 
 | Part | What it does here |
 |---|---|
-| **HDMI capture device** | Only if your program has to see the picture. This was built with a RØDE Streamer X. TandemPad itself never looks at the picture. |
+| **HDMI capture device** | Only if your program has to see the picture. This was built with a RØDE Streamer X. PS5 Input Bridge itself never looks at the picture. |
 | **A Mac** | Only for the measuring tools in [`lab/`](lab/README.md). |
 
 ### Software
@@ -82,10 +86,10 @@ Then: Debug Probe → USB port on the Pi. Pico → micro-USB cable → the USB p
 
 ### 1. Put the firmware on the Pico
 
-Take `tandempad.uf2` from the [releases](../../releases), or [build it](#build-the-firmware).
+Take `ps5-input-bridge.uf2` from the [releases](../../releases), or [build it](#build-the-firmware).
 
 1. Hold the **BOOTSEL** button on the Pico while you plug it into a computer. A USB drive appears.
-2. Copy `tandempad.uf2` to that drive. The drive disappears, and the Pico is ready.
+2. Copy `ps5-input-bridge.uf2` to that drive. The drive disappears, and the Pico is ready.
 3. Plug the Pico into the Wingman P5.
 
 ### 2. Set the PS5 to USB
@@ -99,18 +103,18 @@ Leave the adapter's touchpad setting on **Mode 1**, where Back is a click on the
 
 ```bash
 sudo apt install git
-git clone https://github.com/Hovborg/tandempad.git
-cd tandempad
+git clone https://github.com/Hovborg/ps5-input-bridge.git
+cd ps5-input-bridge
 ./install.sh
 ```
 
 The script asks for your password and does this, nothing more:
 
 - installs `python3-evdev`, `python3-serial` and `bluez` if they are missing
-- lets the group `input` create virtual controllers ([the udev rule](udev/60-tandempad-uinput.rules)) and loads `uinput` at boot
+- lets the group `input` create virtual controllers ([the udev rule](udev/60-ps5-input-bridge-uinput.rules)) and loads `uinput` at boot
 - adds you to the groups `input` (controllers) and `dialout` (serial port) if you are not in them; restart the Pi afterwards
-- starts two services under your own user, also when nobody is logged in: `tandempad-pad` and `tandempad-bridge`
-- links the command `tandempad` into `~/.local/bin`
+- starts two services under your own user, also when nobody is logged in: `ps5-input-bridge-pad` and `ps5-input-bridge`
+- links the command `ps5-input-bridge` into `~/.local/bin`
 
 Update with `git pull && ./install.sh`. Remove with `./install.sh --remove`.
 
@@ -129,10 +133,10 @@ From now on a press on **PS** connects it. It counts from the first moment it ha
 ### 5. Check
 
 ```bash
-tandempad status
+ps5-input-bridge status
 ```
 
-It has to end with `Ready: yes`. With the PS5 on, `tandempad send "tap down"` moves one step in the menu.
+It has to end with `Ready: yes`. With the PS5 on, `ps5-input-bridge send "tap down"` moves one step in the menu.
 
 ## Use it from a program
 
@@ -141,16 +145,16 @@ There are four ways in. All of them speak the same [command language](#commands)
 **From the shell on the Pi**
 
 ```bash
-tandempad send "tap cross; wait 500; stick l 0 -1 800"
+ps5-input-bridge send "tap cross; wait 500; stick l 0 -1 800"
 ```
 
-**From any language on the Pi.** Connect to the socket `$XDG_RUNTIME_DIR/tandempad-pad.sock`, write a line, read a line:
+**From any language on the Pi.** Connect to the socket `$XDG_RUNTIME_DIR/ps5-input-bridge-pad.sock`, write a line, read a line:
 
 ```python
 import os, socket
 
 with socket.socket(socket.AF_UNIX) as pad:
-    pad.connect(os.environ["XDG_RUNTIME_DIR"] + "/tandempad-pad.sock")
+    pad.connect(os.environ["XDG_RUNTIME_DIR"] + "/ps5-input-bridge-pad.sock")
     pad.sendall(b"press r2; stick l 0.3 0\n")
     print(pad.recv(200).decode())   # ok
     pad.sendall(b"wait 1000\n")
@@ -158,10 +162,10 @@ with socket.socket(socket.AF_UNIX) as pad:
 # leaving the block closes the connection, and everything it held is released
 ```
 
-**From another computer**, with [`client/tandempad_client.py`](client/tandempad_client.py) over SSH. One file, nothing to install:
+**From another computer**, with [`client/ps5_input_client.py`](client/ps5_input_client.py) over SSH. One file, nothing to install:
 
 ```python
-from tandempad_client import Pad
+from ps5_input_client import Pad
 
 with Pad("pi@raspberrypi.local") as pad:
     pad.tap("cross")
@@ -170,11 +174,11 @@ with Pad("pi@raspberrypi.local") as pad:
     pad.send("press l1; tap triangle; release l1")
 ```
 
-**Straight to the bridge** with `tandempad send --direct`, for one program at a time. It answers `menu` when a person has opened a menu, and
+**Straight to the bridge** with `ps5-input-bridge send --direct`, for one program at a time. It answers `menu` when a person has opened a menu, and
 `offline` when nothing reaches the Pico. Use this if your program needs to know.
 
-A person who plays from another screen, for example through a web page you make, uses `tandempad send --remote` or
-`tandempad-remote.sock`. That person goes before the programs: see [how input is merged](#how-input-is-merged).
+A person who plays from another screen, for example through a web page you make, uses `ps5-input-bridge send --remote` or
+`ps5-input-bridge-remote.sock`. That person goes before the programs: see [how input is merged](#how-input-is-merged).
 
 | Answer | Meaning |
 |---|---|
@@ -219,7 +223,7 @@ The Pico talks to the adapter as an Xbox 360 controller, and the adapter turns t
 | **click on the touchpad** | **Back** |
 | PS | the Xbox button |
 
-The adapter also has shortcuts of its own. TandemPad never sends **Create + Options + PS**, which resets the adapter to factory settings.
+The adapter also has shortcuts of its own. PS5 Input Bridge never sends **Create + Options + PS**, which resets the adapter to factory settings.
 **PS + an arrow** switches the adapter between PS5, PS4 and PC, so do not press that. PS + down brings back the automatic choice.
 
 ## How input is merged
@@ -247,8 +251,8 @@ What happens when something goes wrong:
 
 ## Settings
 
-Everything has a default. To change something, copy [`config.example.toml`](config.example.toml) to `~/.config/tandempad/config.toml` and run
-`systemctl --user restart tandempad-bridge`.
+Everything has a default. To change something, copy [`config.example.toml`](config.example.toml) to `~/.config/ps5-input-bridge/config.toml` and run
+`systemctl --user restart ps5-input-bridge`.
 
 | Setting | Default | |
 |---|---|---|
@@ -261,29 +265,29 @@ Everything has a default. To change something, copy [`config.example.toml`](conf
 
 ### Waking the console
 
-We have found nothing that says the adapter can wake a PS5 from rest mode. TandemPad can send the console's own network wake-up signal
+We have found nothing that says the adapter can wake a PS5 from rest mode. PS5 Input Bridge can send the console's own network wake-up signal
 instead when a person switches a DualSense on or presses PS. Programs cannot trigger it. It needs a registration key, which the console hands
 out when a Remote Play client is linked to it. If you have linked [chiaki-ng](https://github.com/streetpea/chiaki-ng) on the Pi once, the key
 is in its settings file. On the PS5, **Stay Connected to the Internet** and **Enable Turning On PS5 from Network** must be on under the
-features available in rest mode. Set `wake_host`, and test with `tandempad wake --check`, which does not wake anything. Remote Play is not used for
+features available in rest mode. Set `wake_host`, and test with `ps5-input-bridge wake --check`, which does not wake anything. Remote Play is not used for
 picture or controls, and chiaki-ng does not have to stay installed.
 
 ## Troubleshooting
 
 ```bash
-tandempad status
-journalctl --user -u tandempad-bridge -n 50
+ps5-input-bridge status
+journalctl --user -u ps5-input-bridge -n 50
 ```
 
 | Problem | Try |
 |---|---|
 | `Waiting for the Debug Probe` | Is it plugged into the Pi? `ls /dev/serial/by-id`. Are you in the group `dialout`? |
-| `Ready: no`, but the probe is there | `systemctl --user status tandempad-pad`. Are you in the group `input`? Restart the Pi after installing |
+| `Ready: no`, but the probe is there | `systemctl --user status ps5-input-bridge-pad`. Are you in the group `input`? Restart the Pi after installing |
 | `ok`, but nothing happens in the game | Is the cable in **U**, orange on pin 7 and black on pin 8? Is the adapter's light solid blue? Is the PS5 set to USB? |
 | The buttons are strange | The adapter may be in PS4 or PC mode, or have remapping. Press PS + down for automatic mode, or reset it: Create + Options + PS on a controller connected directly to the adapter |
 | `The Pico answers, but nothing collects its reports` | The Pi and the Pico are fine. Look at the Pico's USB cable and the adapter |
 | A DualSense does not count | Let go of everything for a moment. Only the ordinary DualSense over Bluetooth is supported |
-| Who pressed that? | `systemctl --user kill -s USR1 tandempad-bridge` writes counters to the log and the latest presses, people and programs apart, to `$XDG_RUNTIME_DIR/tandempad-trace.txt` |
+| Who pressed that? | `systemctl --user kill -s USR1 ps5-input-bridge` writes counters to the log and the latest presses, people and programs apart, to `$XDG_RUNTIME_DIR/ps5-input-bridge-trace.txt` |
 
 ## Delay
 
@@ -294,7 +298,7 @@ journalctl --user -u tandempad-bridge -n 50
 | Command on the Pi → written to the Pico | 1.6 ms | 1.1-7.4 ms, 50 tries |
 | Pi → Pico → USB on a Mac | 1.2 ms | 95 % within 1.9 ms, clocks compared within 1.7 ms |
 
-The first two include the network, the adapter, the game, the capture device and the way back, so most of it is not TandemPad. The way from a
+The first two include the network, the adapter, the game, the capture device and the way back, so most of it is not PS5 Input Bridge. The way from a
 finger on a DualSense to the TV has not been measured. See [how it was measured](docs/latency.md).
 
 ## Status and limits
@@ -323,7 +327,7 @@ and can cost you your account.
 
 | Folder | Content |
 |---|---|
-| [`tandempad/`](tandempad) | `bridge.py` merges and sends · `pad.py` is the virtual controller · `commands.py` the language · `link.py` the messages to the Pico · `wake.py` · `config.py` |
+| [`ps5_input_bridge/`](ps5_input_bridge) | `bridge.py` merges and sends · `pad.py` is the virtual controller · `commands.py` the language · `link.py` the messages to the Pico · `wake.py` · `config.py` |
 | [`firmware/`](firmware) | the Pico program in C |
 | [`client/`](client) | the Python client for other computers |
 | [`systemd/`](systemd), [`udev/`](udev), [`install.sh`](install.sh) | installation |
@@ -353,8 +357,8 @@ cmake -S firmware -B firmware/build -DPICO_SDK_PATH=$HOME/pico-sdk -DCMAKE_BUILD
 cmake --build firmware/build -j4
 ```
 
-The result is `firmware/build/tandempad.uf2`. Later you do not need the BOOTSEL button: plug the Pico into a computer instead of the adapter,
-leave the wires on, and run `systemctl --user stop tandempad-bridge; tandempad bootloader` on the Pi.
+The result is `firmware/build/ps5-input-bridge.uf2`. Later you do not need the BOOTSEL button: plug the Pico into a computer instead of the adapter,
+leave the wires on, and run `systemctl --user stop ps5-input-bridge; ps5-input-bridge bootloader` on the Pi.
 
 ## License and credits
 
@@ -367,4 +371,4 @@ leave the wires on, and run `systemctl --user stop tandempad-bridge; tandempad b
 
 The full texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pass that file on together with the firmware.
 
-TandemPad is not connected with Sony, Microsoft, Raspberry Pi or Brook. Their names are only used to say what it works with.
+PS5 Input Bridge is not connected with Sony, Microsoft, Raspberry Pi or Brook. Their names are only used to say what it works with.

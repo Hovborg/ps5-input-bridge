@@ -35,10 +35,10 @@ a5 47 01 10 c8 64 00 80 ff 7f 01 02 03 04 09 dc
 
 ## The direct channel
 
-`$XDG_RUNTIME_DIR/tandempad-direct.sock` is a Unix socket of type `SOCK_SEQPACKET`. `tandempad send --direct` uses it, and so can your own
+`$XDG_RUNTIME_DIR/ps5-input-bridge-direct.sock` is a Unix socket of type `SOCK_SEQPACKET`. `ps5-input-bridge send --direct` uses it, and so can your own
 program if it wants to send whole states and skip the command language.
 
-1. Take the file lock `$XDG_RUNTIME_DIR/tandempad.lock` with `flock`, so two programs do not fight over the channel.
+1. Take the file lock `$XDG_RUNTIME_DIR/ps5-input-bridge.lock` with `flock`, so two programs do not fight over the channel.
 2. Connect. The bridge sends `ok`. If the connection closes without it, another program has the channel.
 3. Send the 12-byte payload of a type 1 message. Remember that Create is Back + Start and the touchpad click is Back.
 4. Read the answer before you send the next one: `ok`, `menu` or `offline`.
@@ -46,8 +46,8 @@ program if it wants to send whole states and skip the command language.
 
 ## The virtual controller
 
-`tandempad-pad.sock` (programs) and `tandempad-remote.sock` (a person on another screen) are ordinary stream sockets: one line of UTF-8 text in,
+`ps5-input-bridge-pad.sock` (programs) and `ps5-input-bridge-remote.sock` (a person on another screen) are ordinary stream sockets: one line of UTF-8 text in,
 one line out. The language is in the [README](../README.md#commands). Several programs may be connected at the same time; their lines are carried
 out one after the other.
 
-`tandempad-ready` in the same folder exists only while the bridge reaches the Pico.
+`ps5-input-bridge-ready` in the same folder exists only while the bridge reaches the Pico.

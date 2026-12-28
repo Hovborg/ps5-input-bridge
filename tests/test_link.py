@@ -3,7 +3,7 @@ import struct
 import unittest
 
 from lab.steps import all_steps
-from tandempad.link import BUTTONS, EvdevState, PicoLink, RELEASED, ReturnWire, pack, state
+from ps5_input_bridge.link import BUTTONS, EvdevState, PicoLink, RELEASED, ReturnWire, pack, state
 
 KNOWN = "a5470110c8640080ff7f0102030409dc"
 

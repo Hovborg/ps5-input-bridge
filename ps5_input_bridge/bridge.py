@@ -3,7 +3,7 @@
 Three kinds of sources are added together every 5 ms, and none of them can stop the others:
   Controller   up to two DualSenses on the Pi's Bluetooth
   VirtualPad   the virtual controller from pad.py
-  the client   one program on the direct channel (`tandempad send --direct`)
+  the client   one program on the direct channel (`ps5-input-bridge send --direct`)
 The bridge keeps running without controllers, and while the Debug Probe is unplugged. The client is answered `ok`, `menu` (a person
 pressed Options or PS, so its input is kept out for a moment) or `offline` (nothing reaches the Pico right now)."""
 from __future__ import annotations
@@ -165,7 +165,7 @@ def switch_off(uid: str):
 
 def wake_console():
     """Wakes the PS5 if it is in rest mode, and does nothing if it is on. In a process of its own, because it can take a minute and a half."""
-    return subprocess.Popen([sys.executable, "-IB", str(Path(__file__).resolve().parent.parent / "bin" / "tandempad"), "wake"], stdin=subprocess.DEVNULL)
+    return subprocess.Popen([sys.executable, "-IB", str(Path(__file__).resolve().parent.parent / "bin" / "ps5-input-bridge"), "wake"], stdin=subprocess.DEVNULL)
 
 
 class Controller:

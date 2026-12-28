@@ -9,9 +9,9 @@ import time
 import types
 import unittest
 
-from tandempad import pad
-from tandempad.commands import ABS_HAT0Y, ABS_RX, ABS_RZ, ABS_X, ABS_Y, ABS_Z, BUTTON_CODES, EV_ABS, EV_KEY, PadState, parse
-from tandempad.config import READY_FLAG, runtime_path
+from ps5_input_bridge import pad
+from ps5_input_bridge.commands import ABS_HAT0Y, ABS_RX, ABS_RZ, ABS_X, ABS_Y, ABS_Z, BUTTON_CODES, EV_ABS, EV_KEY, PadState, parse
+from ps5_input_bridge.config import READY_FLAG, runtime_path
 
 
 class Both:

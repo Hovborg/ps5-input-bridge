@@ -13,9 +13,9 @@ import time
 import unittest
 from unittest import mock
 
-from tandempad import bridge, pad
-from tandempad.config import READY_FLAG, runtime_path
-from tandempad.link import PicoLink, RELEASED, state
+from ps5_input_bridge import bridge, pad
+from ps5_input_bridge.config import READY_FLAG, runtime_path
+from ps5_input_bridge.link import PicoLink, RELEASED, state
 
 USABLE = os.access("/dev/uinput", os.W_OK) and all(importlib.util.find_spec(name) for name in ("evdev", "serial"))
 
@@ -23,7 +23,7 @@ USABLE = os.access("/dev/uinput", os.W_OK) and all(importlib.util.find_spec(name
 @unittest.skipUnless(USABLE, "needs /dev/uinput, python3-evdev and python3-serial")
 class DevicesTest(unittest.TestCase):
     def test_from_a_command_to_the_wire(self):
-        name, stop, seen = f"TandemPad test {os.getpid()}", threading.Event(), []
+        name, stop, seen = f"PS5 Input Bridge test {os.getpid()}", threading.Event(), []
         master, slave = os.openpty()
         self.addCleanup(os.close, master)
         self.addCleanup(os.close, slave)

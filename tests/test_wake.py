@@ -3,7 +3,7 @@ import socket
 import threading
 import unittest
 
-from tandempad import wake
+from ps5_input_bridge import wake
 
 CONF = ("[registered_hosts]\n1\\rp_regist_key=@ByteArray(1a2b3c4d\\0\\0\\0\\0\\0\\0\\0\\0)\n1\\server_nickname=PS5\n"
         "2\\rp_regist_key=\"@ByteArray(11111111)\"\n2\\server_nickname=Other\nsize=2\n")
